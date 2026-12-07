@@ -1,6 +1,6 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** O Mac lê respostas do adaptador. A ECU ainda não respondeu às consultas testadas. Rotação, temperatura, códigos de falha e integridade elétrica da K-line permanecem sem validação. O próximo teste é de identificação usando o perfil de fábrica no Windows com o mesmo scanner.
+**Último resultado físico.** No Windows 11, com o scanner ligado só ao USB, o MultiECUScan esgotou o tempo em `ATZ` em duas tentativas. No teste serial direto, o primeiro `ATI` também esgotou o tempo, mas a repetição na mesma porta respondeu e foi seguida por respostas a `ATZ` e `ATI`. O teste com o veículo no Windows está pendente. A ECU ainda não respondeu às consultas testadas no Mac. Rotação, temperatura, códigos de falha e integridade elétrica da K-line permanecem sem validação.
 
 ## Veículo, interface e objetivo
 
@@ -37,9 +37,13 @@ Rodadas de 7 de dezembro de 2026. Horários locais aproximados permitem ao propr
 
 As simulações de desenvolvimento verificaram identificação do adaptador, decodificação dos PIDs e caminhos de recusa e timeout. Os valores simulados não representam medições do veículo. O `?` veio do scanner. A tensão reportada por ele também não verifica o fio de dados.
 
+**Windows 11, USB isolado.** O Windows enumerou o scanner como porta COM com o driver nativo `usbser.inf`. A 38.400 baud, com prazo de 2 s, `ATI` retornou `ELM327 v2.1` e o prompt `>` em 67 ms. O lado OBD estava desconectado do carro.
+
+**MultiECUScan 5.5E FREE, USB isolado.** Com interface ELM327 USB, `COM7` e 38.400 baud, duas tentativas do teste de interface mostraram `COMMAND: ATZ` seguido de tempo esgotado, sem informar o prazo configurado. O Windows continuou enumerando `COM7` depois da segunda tentativa. Fora do programa, à mesma taxa, o primeiro `ATI` esgotou o prazo de 2 s. Em uma rodada com a porta mantida aberta, após um primeiro `ATI` também sem resposta em 2 s, a sequência foi `ATI` em 32 ms, `ATZ` em 302 ms e `ATI` em 66 ms. Os três retornaram `ELM327 v2.1` e o prompt `>`. O primeiro comando pode falhar após abrir a porta. A causa segue pendente.
+
 ## Particularidades e próximos passos
 
-1. **Windows, ainda sem teste físico registrado.** Preparar o MultiECUScan e o driver USB onde houver internet. Verificar a porta COM no Gerenciador de Dispositivos, selecionar interface ELM e testar a interface. Com o mesmo scanner e o carro em MAR, tentar identificar o motor em Palio Restyling ’01 → 1.6 16V → Magneti Marelli IAW 49F. Registrar versão do software, perfil, resultado do teste de interface e identificação ou erro da ECU. Verificar no programa a disponibilidade do perfil/licença.
+1. **Windows, teste com o veículo pendente.** Conectar também o lado OBD ao Palio, com a chave desligada, e repetir o teste de interface no MultiECUScan com ELM327 USB, a porta COM do scanner e 38.400 baud. Se responder a `ATZ` nessa condição, a ligação ao veículo mudou o resultado. Se o tempo esgotar novamente, encerrar a tentativa e registrar a mensagem. Se o teste de interface passar, usar o mesmo scanner e o carro em MAR, com o motor desligado, para tentar identificar o motor em Palio Restyling ’01 → 1.6 16V → Magneti Marelli IAW 49F. Registrar versão do software, perfil, resultado do teste de interface e identificação ou erro da ECU. Verificar no programa a disponibilidade do perfil/licença e desligar a chave ao terminar.
 2. **Comparação.** Se o perfil conectar, usar a identificação como referência para o Python e validar uma leitura de temperatura com motor desligado. Se falhar mesmo após o teste da interface passar, comparar com uma interface K-line de funcionamento conhecido. As evidências atuais não localizam a causa na ECU, chicote ou scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O PC pode editar o código e a documentação. Os dois scripts ainda importam módulos POSIX na inicialização e não executam nativamente no Windows. Para suportar COM, portar descoberta, abertura, leitura com timeout e fechamento. Um transporte via pySerial é uma opção a avaliar. Preservar os modos do Mac e testar com dados simulados antes de hardware em ambos os sistemas.
