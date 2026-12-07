@@ -10,6 +10,17 @@ Fiat Palio Weekend 2002, motor 1.6 16V Torque. A apostila técnica de 2002 assoc
 
 Scanner rotulado “OBDII Interface USB V1.5”. Resposta a `ATI` igual a `ELM327 v2.1`. A identificação declarada não comprova implementação integral dos comandos. O objetivo inicial é estabelecer comunicação de leitura com o motor, primeiro identificando a central e depois consultando os sinais que ela efetivamente disponibiliza.
 
+## Painel em tempo real
+
+O objetivo é apresentar dados da central em um painel complementar, primeiro no computador e depois em uma pequena tela instalada no Palio. A leitura funciona localmente. Os primeiros sinais candidatos são rotação e temperatura do líquido de arrefecimento, conforme o suporte da central.
+
+1. **Comunicação.** Assim que o KKL 409.1 USB chegar, usar o perfil IAW 49F no MultiECUScan para tentar identificar a central. A comunicação com a ECU segue pendente.
+2. **Coleta.** Depois de identificar a central, implementar consultas de leitura dos sinais confirmados. Medir a cadência de atualização e registrar valor, unidade e horário da última amostra. A coleta deve sinalizar perda de comunicação ao painel.
+3. **Painel no computador.** Validar a apresentação primeiro com dados simulados e depois com os dados do carro. Mostrar claramente quando a leitura fica indisponível ou desatualizada.
+4. **Tela no carro.** Definir tamanho, plataforma e montagem depois de validar a coleta. Testar legibilidade, alimentação e comportamento da tela ao ligar e desligar a chave.
+
+A arquitetura planejada mantém a coleta e a decodificação independentes da interface visual, para usar a mesma fonte de dados na versão de computador e na tela embarcada.
+
 ## Arquitetura e decisões
 
 | Componente | Responsabilidade |

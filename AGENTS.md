@@ -2,7 +2,7 @@
 
 ## Ao abrir este projeto
 
-Leia primeiro `PROECT_STATUS.md`. Ele reúne identificação do veículo, arquitetura, decisões, experimentos e pendências. Confira `git status --short --branch` antes de editar. A tarefa aberta é identificar a central do motor pela tomada de diagnóstico e, após resposta válida, obter rotação e temperatura com unidades e log reproduzível.
+Leia primeiro `PROECT_STATUS.md`. Ele reúne identificação do veículo, arquitetura, decisões, experimentos e pendências. Confira `git status --short --branch` antes de editar. A meta é um painel de leitura em tempo real, primeiro no computador e depois em uma pequena tela no veículo. A tarefa aberta é identificar a central do motor pela tomada de diagnóstico e, após resposta válida, obter rotação e temperatura com unidades e log reproduzível.
 
 O ponto de entrada principal é `teste_garagem.py`. Preserve o fluxo offline do Terminal do Mac, a porta aberta na transição para MAR e a distinção entre resposta local do ELM e resposta da ECU. Use `obd_usb.py` para consultar o protótipo inicial. No Windows, o teste de referência usa MultiECUScan. Ao portar o Python, concentre as diferenças de plataforma no transporte serial e preserve a lógica dos comandos.
 
