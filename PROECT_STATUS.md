@@ -1,6 +1,6 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** No Windows 11, três aberturas da porta serial do ELM produziram seis tentativas de `ATI` sem resposta. Em rodada anterior, o ELM respondeu pela serial direta e o MultiECUScan terminou em `Suitable interface not found!`. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
+**Último resultado físico.** No Windows 11, o Python com pySerial identificou o ELM nas seis tentativas de `ATI` em três aberturas da porta serial. Uma rodada anterior em PowerShell teve seis tempos esgotados, e o MultiECUScan terminou em `Suitable interface not found!`. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
 
 ## Veículo, interface e objetivo
 
@@ -49,9 +49,11 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 **Reabertura da serial no Windows 11.** Em `COM7`, a 38.400 baud, foram feitas três aberturas, com espera de 250, 1.500 e 250 ms antes do primeiro `ATI`. Foram enviados dois `ATI` em cada abertura, com prazo de 2 s por comando. Nenhuma das seis tentativas retornou bytes. A porta abriu nas três rodadas. A chave desligada foi solicitada, sem nova verificação física da chave e do conector OBD. O teste consultou apenas o adaptador.
 
+**Python no Windows 11.** Com Python 3.13.1, pySerial 3.5 e o driver nativo do Windows, foram feitas três aberturas de `COM7` a 38.400 baud, 8N1, sem controle de fluxo, com RTS desligado e DTR desligado, ligado e desligado, respectivamente. Após 250 ms e limpeza do buffer de entrada, foram enviados dois `ATI` terminados em CR por abertura, com prazo de 2 s por comando. Os seis retornaram `ELM327 v2.1` e `>` em 20–70 ms. A rodada executou somente `ATI`; posição da chave e conexão OBD não foram verificadas fisicamente. O resultado demonstra comunicação local via pySerial, com a causa da intermitência ainda em aberto.
+
 ## Particularidades e próximos passos
 
-1. **Windows, identificação da ECU pendente.** Em outra rodada, com o lado OBD desconectado, reconectar fisicamente o USB, confirmar a porta COM e repetir `ATI` a 38.400 baud. Uma resposta após a reconexão indica recuperação da comunicação local nas condições testadas. Se continuar sem resposta, registrar o tempo esgotado e manter a investigação no adaptador e no USB. Retomar a tentativa da ECU após restabelecer a comunicação local.
+1. **Windows, identificação da ECU pendente.** Usar o resultado do pySerial para implementar o transporte serial do Windows no `teste_garagem.py`, preservar o transporte do Mac e validar a lógica em simulação. Em seguida, repetir primeiro `--so-usb` e, em outra etapa com o operador presente, manter a porta aberta na transição para MAR e tentar a identificação da ECU.
 2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O PC pode editar o código e a documentação. Os dois scripts ainda importam módulos POSIX na inicialização e não executam nativamente no Windows. Para suportar COM, portar descoberta, abertura, leitura com timeout e fechamento. Um transporte via pySerial é uma opção a avaliar. Preservar os modos do Mac e testar com dados simulados antes de hardware em ambos os sistemas.
