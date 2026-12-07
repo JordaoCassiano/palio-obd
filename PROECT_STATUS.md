@@ -1,6 +1,8 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** No Windows, o ELM reportou 12,5 V nas três leituras em STOP (0, 30 e 60 s) e 11,8 V após confirmação de MAR. O operador informou que a luz de injeção não acendeu. Os cinco perfis repetiram as falhas de BUS INIT anteriores: 0,37–0,38 s nos rápidos e 2,73–2,74 s nos lentos. Sem identificação da ECU ou dados de temperatura e rotação.
+**Último resultado físico.** No Windows, o ELM reportou 12,5 V nas três leituras em STOP (0, 30 e 60 s) e 11,8 V após confirmação de MAR. Os cinco perfis repetiram as falhas de BUS INIT anteriores: 0,37–0,38 s nos rápidos e 2,73–2,74 s nos lentos. Sem identificação da ECU ou dados de temperatura e rotação.
+
+**Correção do relato do painel.** O proprietário confirmou que a luz de injeção acende ao colocar a chave em MAR, antes da partida, e apaga depois que o motor liga. Este relato corrige a indicação anterior de que a luz não acendia.
 
 ## Veículo, interface e objetivo
 
@@ -55,7 +57,7 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 O novo roteiro passou em quatro simulações (identificação KWP, recusa da ECU, PIDs OBD e ausência de resposta válida). O ponto de entrada real identificou o adaptador em Windows por `--so-usb` na COM7 a 38.400 baud, com resposta a `ATI` em 0,04 s.
 
-1. **Identificação da ECU pendente.** A espera em STOP foi testada sem mudar o resultado. Conferir a identificação e o comportamento esperado da luz de injeção no manual do painel desta versão. Ainda falta confirmar o endereço e o serviço de identificação da variante 49FB.T1.
+1. **Identificação da ECU pendente.** A espera em STOP foi testada sem mudar o resultado. O proprietário confirmou o comportamento da luz de injeção em MAR e após a partida. Ainda falta confirmar o endereço e o serviço de identificação da variante 49FB.T1.
 2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O teste_garagem.py usa pySerial no Windows e o transporte POSIX no Mac. O protótipo obd_usb.py continua específico do Mac. A validação física do novo roteiro no Palio segue pendente.
