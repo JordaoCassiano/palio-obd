@@ -1,6 +1,6 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** Três rodadas do roteiro offline no Windows chegaram a MAR e terminaram sem resposta reconhecida da ECU. Na última, às 16h21, o ELM respondeu a `ATI` em 0,02 s na COM7 a 38.400 baud. Mantida a porta aberta, o ELM aceitou a configuração dos perfis e reportou falha de BUS INIT nas duas tentativas de identificação KWP e nos três perfis OBD. Para `1A80`, a falha rápida chegou em 0,38 s e a lenta em 2,74 s. Para `0100`, as falhas chegaram em 2,73 s nos dois perfis lentos e em 0,37 s no rápido. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
+**Último resultado físico.** No Windows, o ELM reportou 12,5 V nas três leituras em STOP (0, 30 e 60 s) e 11,8 V após confirmação de MAR. O operador informou que a luz de injeção não acendeu. Os cinco perfis repetiram as falhas de BUS INIT anteriores: 0,37–0,38 s nos rápidos e 2,73–2,74 s nos lentos. Sem identificação da ECU ou dados de temperatura e rotação.
 
 ## Veículo, interface e objetivo
 
@@ -55,7 +55,7 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 O novo roteiro passou em quatro simulações (identificação KWP, recusa da ECU, PIDs OBD e ausência de resposta válida). O ponto de entrada real identificou o adaptador em Windows por `--so-usb` na COM7 a 38.400 baud, com resposta a `ATI` em 0,04 s.
 
-1. **Identificação da ECU pendente.** O roteiro agora padroniza 60 s em STOP, registra a tensão informada pelo ELM antes e depois de MAR e coleta a observação da luz de injeção. O ensaio compara o resultado com as falhas anteriores, mantendo os mesmos perfis. A validação física dessa alteração está pendente. O endereço 0x10 e o serviço de identificação continuam experimentais para a variante 49FB.T1.
+1. **Identificação da ECU pendente.** A espera em STOP foi testada sem mudar o resultado. Conferir a identificação e o comportamento esperado da luz de injeção no manual do painel desta versão. Ainda falta confirmar o endereço e o serviço de identificação da variante 49FB.T1.
 2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O teste_garagem.py usa pySerial no Windows e o transporte POSIX no Mac. O protótipo obd_usb.py continua específico do Mac. A validação física do novo roteiro no Palio segue pendente.
