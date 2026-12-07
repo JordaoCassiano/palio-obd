@@ -1,0 +1,53 @@
+# Estado do projeto — 7 de dezembro de 2026
+
+**Último resultado físico.** O Mac lê respostas do adaptador. A ECU ainda não respondeu às consultas testadas. Rotação, temperatura, códigos de falha e integridade elétrica da K-line permanecem sem validação. O próximo teste é de identificação usando o perfil de fábrica no Windows com o mesmo scanner.
+
+## Veículo, interface e objetivo
+
+Fiat Palio Weekend 2002, motor 1.6 16V descrito pelo proprietário como Sevel. A etiqueta fotografada foi lida como `49FB.T1`, compatível com a família Magneti Marelli IAW 49F. Essa identificação é visual. A tomada junto aos fusíveis tem 16 posições e aparenta ter contato na posição 7, associada à K-line. A continuidade até a central ainda não foi medida.
+
+Scanner rotulado “OBDII Interface USB V1.5”. Resposta a `ATI` igual a `ELM327 v2.1`. A identificação declarada não comprova implementação integral dos comandos. O objetivo inicial é estabelecer comunicação de leitura com o motor, primeiro identificando a central e depois consultando os sinais que ela efetivamente disponibiliza.
+
+## Arquitetura e decisões
+
+| Componente | Responsabilidade |
+| --- | --- |
+| `obd_usb.py` | Protótipo inicial para listar portas do Mac, identificar o ELM e opcionalmente consultar `0100`. |
+| `teste_garagem.py` | CLI offline principal. Descobre portas USB, configura comunicação serial, conduz o operador e registra TX, RX e tempos. |
+| Transporte | Biblioteca padrão do Python, com `termios`, `tty`, `os` e `select`. Comandos ASCII terminados por retorno de carro, leitura até o prompt `>` do ELM, com prazo limitado. |
+| Dados | `0100` solicita a máscara dos PIDs básicos. Uma resposta válida permite consultar temperatura (`0105`) e rotação (`010C`) quando anunciadas. |
+| Evidência | Cada execução da rotina principal cria `garagem_*.log` ao lado do script. Só as conclusões anonimizadas são versionadas. |
+
+O modo padrão usa a detecção automática do ELM. `--so-usb` consulta a identidade do adaptador. `--fiat-kline` tenta identificação KWP com `1A80`. `--sonda-kline` verifica tensão e inicialização rápida explícita. `--legado` compara os perfis ISO 9141-2 e ISO 14230-4 e procura uma negociação lenta explícita. São hipóteses de diagnóstico. O endereço experimental `0x10` e o serviço de identificação ainda precisam de confirmação nesta variante.
+
+Mantivemos a conexão serial aberta na transição para MAR depois de observar falhas ao reabrir a porta. Usamos 38.400 baud entre computador e adaptador. A inicialização lenta a 5 baud ocorre no lado do veículo. Uma alteração de cada vez permite comparar resultados.
+
+## Experimentos realizados
+
+Rodadas de 7 de dezembro de 2026. Horários locais aproximados permitem ao proprietário localizar os logs privados no Mac.
+
+| Hora | Condição ou teste | Resultado observado |
+| --- | --- | --- |
+| 10h24–10h47 | USB isolado e primeiras tentativas com a chave desligada e em MAR | `ATI` respondeu a 38.400 baud às 10h24 e 10h46. Houve também timeouts com e sem o carro e uma rodada sem resposta nas cinco taxas. A porta enumerada mudou após reconexão. |
+| 10h48–10h49 | Identificação antes e depois de MAR | Uma rodada respondeu com chave desligada e ficou muda na reabertura. Outra ficou muda nas duas etapas. A causa da intermitência segue aberta. |
+| 10h50 | Mesma porta aberta até MAR, seleção automática, `0100` | ELM respondeu em MAR. `SEARCHING...` seguido de `UNABLE TO CONNECT`. `ATDP` indicou `AUTO`. |
+| 11h01 | KWP físico em 0x10, cabeçalho `8110F1`, pedido `1A80` | Inicializações rápida e lenta resultaram em falha de BUS INIT. Nenhuma resposta positiva ou negativa da ECU. |
+| 11h03 | `ATRV` e inicialização explícita rápida | Adaptador reportou 12,1 V e devolveu `?` para `ATFI` no protocolo 5. A rotina encerrou antes de testar o segundo endereço. |
+| 11h09 | Perfis 3, 4 e 5 com `0100`. Em seguida, endereço lento 0x10 | ISO 9141-2 e KWP lentos falharam em cerca de 2,74 s, KWP rápido em 0,38 s. `ATSI` recebeu `?`. Tensão reportada de 12,1 V. A ECU não forneceu palavras-chave nem PIDs. |
+
+As simulações de desenvolvimento verificaram identificação do adaptador, decodificação dos PIDs e caminhos de recusa e timeout. Os valores simulados não representam medições do veículo. O `?` veio do scanner. A tensão reportada por ele também não verifica o fio de dados.
+
+## Particularidades e próximos passos
+
+1. **Windows, ainda sem teste físico registrado.** Preparar o MultiECUScan e o driver USB onde houver internet. Verificar a porta COM no Gerenciador de Dispositivos, selecionar interface ELM e testar a interface. Com o mesmo scanner e o carro em MAR, tentar identificar o motor em Palio Restyling ’01 → 1.6 16V → Magneti Marelli IAW 49F. Registrar versão do software, perfil, resultado do teste de interface e identificação ou erro da ECU. Verificar no programa a disponibilidade do perfil/licença.
+2. **Comparação.** Se o perfil conectar, usar a identificação como referência para o Python e validar uma leitura de temperatura com motor desligado. Se falhar mesmo após o teste da interface passar, comparar com uma interface K-line de funcionamento conhecido. As evidências atuais não localizam a causa na ECU, chicote ou scanner.
+3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
+4. **Portabilidade do Python.** O PC pode editar o código e a documentação. Os dois scripts ainda importam módulos POSIX na inicialização e não executam nativamente no Windows. Para suportar COM, portar descoberta, abertura, leitura com timeout e fechamento. Um transporte via pySerial é uma opção a avaliar. Preservar os modos do Mac e testar com dados simulados antes de hardware em ambos os sistemas.
+5. **Segurança.** Manter a comunicação limitada à identificação e leitura, seguir as orientações de chave e estacionamento do AGENTS.md e resumir cada rodada sem identificadores pessoais.
+
+## Referências para retomar
+
+- [Aplicação Alfatest para o Palio Weekend 1.6 16V](https://alfatest.com.br/tabela_aplicacao/index.php?ass=810&sis=42&veic=PALIO+WEEKEND+1.6+16V)
+- [Veículos e interfaces suportados pelo MultiECUScan](https://www.multiecuscan.net/SupportedVehiclesList.aspx)
+- [Instalação e uso do MultiECUScan no Windows](https://www.multiecuscan.net/HowToUse.aspx)
+- [Comandos e protocolos do adaptador ELM327](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf)

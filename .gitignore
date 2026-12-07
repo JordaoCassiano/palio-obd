@@ -1,0 +1,34 @@
+# Evidências de bancada e de veículos ficam locais.
+*.log
+*.log.*
+logs/
+capturas/
+privado/
+work/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.pcap*
+*.trc
+*.csv
+*.bin
+*.hex
+
+# Segredos e configurações pessoais.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
