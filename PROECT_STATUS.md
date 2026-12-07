@@ -53,10 +53,12 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 ## Particularidades e próximos passos
 
-1. **Windows, identificação da ECU pendente.** Usar o resultado do pySerial para implementar o transporte serial do Windows no `teste_garagem.py`, preservar o transporte do Mac e validar a lógica em simulação. Em seguida, repetir primeiro `--so-usb` e, em outra etapa com o operador presente, manter a porta aberta na transição para MAR e tentar a identificação da ECU.
+O novo roteiro passou em quatro simulações (identificação KWP, recusa da ECU, PIDs OBD e ausência de resposta válida). O ponto de entrada real identificou o adaptador em Windows por `--so-usb` na COM7 a 38.400 baud, com resposta a `ATI` em 0,04 s. A etapa em MAR aguarda execução pelo operador.
+
+1. **Windows, identificação da ECU pendente.** Executar o roteiro offline pelo lançador garagem_windows.cmd seguindo o README. Registrar a primeira resposta válida ou a etapa da falha no log privado.
 2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
-4. **Portabilidade do Python.** O PC pode editar o código e a documentação. Os dois scripts ainda importam módulos POSIX na inicialização e não executam nativamente no Windows. Para suportar COM, portar descoberta, abertura, leitura com timeout e fechamento. Um transporte via pySerial é uma opção a avaliar. Preservar os modos do Mac e testar com dados simulados antes de hardware em ambos os sistemas.
+4. **Portabilidade do Python.** O teste_garagem.py usa pySerial no Windows e o transporte POSIX no Mac. O protótipo obd_usb.py continua específico do Mac. A validação física do novo roteiro no Palio segue pendente.
 5. **Segurança.** Manter a comunicação limitada à identificação e leitura, seguir as orientações de chave e estacionamento do AGENTS.md e resumir cada rodada sem identificadores pessoais.
 
 ## Referências para retomar

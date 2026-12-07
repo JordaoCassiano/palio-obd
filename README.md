@@ -17,7 +17,13 @@ Para reproduzir o último experimento, com o carro estacionado e a chave desliga
 
 ## Uso no Windows
 
-Use o clone para editar o Python, consultar o histórico e registrar resultados. As rotinas seriais atuais dependem de APIs POSIX específicas do macOS. No PC, a referência para o teste físico é o MultiECUScan com o mesmo scanner. O procedimento está no arquivo de estado.
+Neste notebook, abra `garagem_windows.cmd` com dois cliques. O lançador usa o Python do SPSS e a cópia local do pySerial em `work/pyserial`. Em outro PC, prepare antes de ir para a garagem com Python e `python -m pip install pyserial==3.5`.
+
+1. Feche o MultiECUScan. Estacione, acione o freio de mão e deixe motor e chave desligados. Conecte USB e OBD.
+2. Abra o lançador. Ele detecta uma única porta USB e começa a 38.400 baud. Se houver várias, execute no terminal desta pasta `garagem_windows.cmd --porta COM7`, substituindo COM7 pela porta do scanner.
+3. Responda `s` somente quando as condições descritas estiverem atendidas. Após identificar o adaptador, o programa pedirá MAR (painel aceso, sem dar partida). Mantenha o cabo conectado e aguarde o fim.
+4. O roteiro testa identificação KWP rápida e lenta, depois procura suporte OBD nos perfis ISO 9141 lento, KWP lento e KWP rápido se necessário. Uma resposta KWP positiva ou negativa encerra a busca. Uma máscara OBD válida permite ler somente os sinais anunciados. Um timeout sem prompt ou falha física encerra a rodada.
+5. Desligue a chave ao terminar ou cancelar com Ctrl+C. Guarde o último `garagem_*.log` nesta pasta. Ele contém horários, perfis, comandos, respostas e prazos. Traga o log para análise privada quando voltar a ter internet.
 
 ## Desenvolver no Mac e no Windows
 

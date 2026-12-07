@@ -11,9 +11,10 @@ from pathlib import Path
 import platform
 import re
 import select
-import termios
 import time
-import tty
+if os.name != "nt":
+    import termios
+    import tty
 
 
 LOG = logging.getLogger("garagem")
@@ -23,6 +24,16 @@ IDENTITY = re.compile(r"ELM327|ELM-USB|OBDLINK|STN\d", re.I)
 
 @contextmanager
 def serial_port(path, baud):
+    if os.name == "nt":
+        import serial
+        with serial.Serial(baudrate=baud, timeout=0.1, write_timeout=1) as port:
+            port.port = path
+            port.dtr = port.rts = False
+            port.open()
+            time.sleep(0.25)
+            port.reset_input_buffer()
+            yield port
+        return
     with open(path, "r+b", buffering=0) as serial:
         fd = serial.fileno()
         original = termios.tcgetattr(fd)
@@ -40,9 +51,11 @@ def serial_port(path, baud):
 
 
 def request(fd, command, timeout=3):
-    LOG.info("TX %s", command)
+    LOG.info("TX %s (prazo %gs)", command, timeout)
     payload = (command + "\r").encode("ascii")
-    if os.write(fd, payload) != len(payload):
+    windows = os.name == "nt"
+    written = fd.write(payload) if windows else os.write(fd, payload)
+    if written != len(payload):
         raise OSError("Envio serial incompleto")
 
     raw = bytearray()
@@ -51,9 +64,16 @@ def request(fd, command, timeout=3):
     try:
         while len(raw) < 8192:
             remaining = deadline - time.monotonic()
-            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+            if remaining <= 0:
                 raise TimeoutError(f"Sem prompt '>' após {command}")
-            chunk = os.read(fd, 256)
+            if windows:
+                chunk = fd.read(min(256, fd.in_waiting or 1))
+                if not chunk:
+                    continue
+            else:
+                if not select.select([fd], [], [], remaining)[0]:
+                    raise TimeoutError(f"Sem prompt '>' após {command}")
+                chunk = os.read(fd, 256)
             if not chunk:
                 raise OSError("Porta serial desconectada")
             raw.extend(chunk)
@@ -241,6 +261,39 @@ def test_legacy_protocols(fd):
             LOG.warning("Falha ao restaurar os padrões do adaptador: %s", error)
 
 
+def roteiro(fd):
+    LOG.info("MAR confirmado. Alvo: motor Torque 1.6 16V, família IAW 49F.")
+    LOG.info("Perfil KWP de identificação. Endereço 0x10 e serviço 1A80 experimentais.")
+    try:
+        result = identify_ecu_kwp(fd)
+    except ValueError as error:
+        LOG.warning("Configuração KWP interrompida: %s", error)
+    else:
+        if result in (0, 2):
+            return result
+
+    LOG.info("Testando se o motor anuncia PIDs OBD em um dos perfis fixos da K-line.")
+    for name, protocol in (("ISO 9141 lento", 3), ("KWP lento", 4), ("KWP rápido", 5)):
+        LOG.info("Perfil %s", name)
+        for command in ("ATPC", "ATD", "ATM0", "ATH0", f"ATTP{protocol}"):
+            if "OK" not in request(fd, command):
+                LOG.warning("ELM recusou configuração %s. Perfil ignorado.", command)
+                break
+        else:
+            time.sleep(2.6)
+            reply = request(fd, "0100", timeout=12)
+            masks = [int.from_bytes(data, "big") for data in payloads(reply, 0, 4)]
+            if masks:
+                LOG.info("Resposta OBD válida no perfil %s.", name)
+                return read_supported_signals(fd, masks)
+            if any(re.fullmatch(r"7F01[0-9A-F]{2}", "".join(line.split()).upper())
+                   for line in reply):
+                LOG.warning("Resposta negativa do módulo ao serviço 01.")
+                return 2
+    LOG.warning("Nenhuma resposta de ECU reconhecida nos perfis testados.")
+    return 1
+
+
 def confirm(prompt):
     return input(prompt + " [s/N] ").strip().casefold() in ("s", "sim")
 
@@ -249,12 +302,17 @@ def run(args):
     LOG.info("Veículo: Fiat Palio Weekend 2002 1.6 16V Torque")
     LOG.info("Sistema: %s %s / Python %s", platform.system(), platform.machine(),
              platform.python_version())
-    ports = sorted(glob.glob("/dev/cu.*"))
+    if os.name == "nt":
+        from serial.tools.list_ports import comports
+        candidates = sorted(p.device for p in comports() if p.vid is not None)
+        ports = candidates
+    else:
+        ports = sorted(glob.glob("/dev/cu.*"))
+        candidates = [path for path in ports if path.startswith(
+            ("/dev/cu.usbmodem", "/dev/cu.usbserial", "/dev/cu.wchusbserial", "/dev/cu.SLAB_USBtoUART"))]
     LOG.info("Portas detectadas: %s", ", ".join(ports) or "(nenhuma)")
-    candidates = [path for path in ports if path.startswith(
-        ("/dev/cu.usbmodem", "/dev/cu.usbserial", "/dev/cu.wchusbserial", "/dev/cu.SLAB_USBtoUART"))]
     if not args.porta and len(candidates) != 1:
-        LOG.warning("Conecte apenas o scanner USB ou indique a porta com --porta /dev/cu.NOME")
+        LOG.warning("Conecte apenas o scanner USB ou indique a porta com --porta.")
         return 1
 
     path = args.porta or candidates[0]
@@ -283,6 +341,8 @@ def run(args):
         vehicle_test = test_legacy_protocols
     if args.sonda_kline:
         vehicle_test = probe_kline
+    if args.roteiro:
+        vehicle_test = roteiro
 
     # Testa primeiro a taxa já observada a fim de manter a mesma sessão até MAR.
     baud = rates[0]
@@ -292,6 +352,15 @@ def run(args):
             identified = bool(IDENTITY.search(" ".join(request(fd, "ATI"))))
         except TimeoutError:
             identified = False
+        if args.roteiro and not identified:
+            LOG.info("Repetindo ATI na mesma porta com a chave desligada.")
+            try:
+                identified = bool(IDENTITY.search(" ".join(request(fd, "ATI", 2))))
+            except TimeoutError:
+                pass
+            if not identified:
+                LOG.warning("ELM sem identificação. Confira o USB antes de tentar MAR.")
+                return 1
         if not confirm("Vire a chave até MAR, sem dar partida. Painel aceso e motor desligado?"):
             LOG.info("Etapa com ignição ligada cancelada")
             return 1
@@ -322,6 +391,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--roteiro", action="store_true", help="identificação KWP e perfis OBD da K-line")
     mode.add_argument("--legado", action="store_true",
                       help="compara ISO 9141-2 e KWP2000 pela K-line")
     mode.add_argument("--fiat-kline", action="store_true",
@@ -330,11 +400,12 @@ def main():
                       help="registra a tensão e testa a inicialização rápida explícita")
     mode.add_argument("--so-usb", action="store_true",
                       help="identifica o scanner com ATI sem fazer consultas ao carro")
-    parser.add_argument("--porta", help="porta serial do macOS, por exemplo /dev/cu.usbmodem12401")
+    parser.add_argument("--porta", help="porta do scanner, por exemplo COM7 ou /dev/cu.usbmodem12401")
     parser.add_argument("--baud", type=int, choices=BAUD_RATES, help="testa apenas a taxa informada")
     args = parser.parse_args()
-    if args.porta and not re.fullmatch(r"/dev/cu\.[^/]+", args.porta):
-        parser.error("a porta deve ter o formato /dev/cu.NOME")
+    port_pattern = r"COM[1-9]\d*" if os.name == "nt" else r"/dev/cu\.[^/]+"
+    if args.porta and not re.fullmatch(port_pattern, args.porta):
+        parser.error("formato de porta inválido")
 
     name = f"garagem_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.log"
     log_path = Path(__file__).resolve().with_name(name)
@@ -349,9 +420,9 @@ def main():
     try:
         return run(args)
     except PermissionError as error:
-        LOG.error("Acesso à porta bloqueado: %s. Execute pelo Terminal do macOS.", error)
+        LOG.error("Acesso à porta bloqueado: %s. Feche outros programas usando o scanner.", error)
         return 1
-    except (OSError, ValueError, EOFError, termios.error) as error:
+    except (OSError, ValueError, EOFError, ImportError) as error:
         LOG.error("Teste interrompido: %s", error)
         return 1
     except KeyboardInterrupt:
