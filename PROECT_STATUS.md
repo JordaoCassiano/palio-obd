@@ -1,6 +1,6 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** No Windows 11, a tentativa pelo perfil do motor no MultiECUScan terminou em `Suitable interface not found!`. A serial direta identificou o ELM em uma rodada anterior. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
+**Último resultado físico.** No Windows 11, três aberturas da porta serial do ELM produziram seis tentativas de `ATI` sem resposta. Em rodada anterior, o ELM respondeu pela serial direta e o MultiECUScan terminou em `Suitable interface not found!`. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
 
 ## Veículo, interface e objetivo
 
@@ -47,9 +47,11 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 **Tentativa de conexão pelo perfil do motor.** No MultiECUScan 5.5E FREE, com o ELM327 USB conectado ao Windows 11 e ao Palio, foi tentado `Connect` em Palio Restyling ’01 1.6 16V → Engine management → IAW 49F, usando `COM7` e a configuração anterior de 38.400 baud. A tela exibiu `CONNECTION FAILED` e `Suitable interface not found!`, sem apresentar identificação da ECU ou tempo limite. O procedimento orientava chave em MAR com motor desligado. A captura confirma a mensagem do programa, mas não confirma a posição da chave.
 
+**Reabertura da serial no Windows 11.** Em `COM7`, a 38.400 baud, foram feitas três aberturas, com espera de 250, 1.500 e 250 ms antes do primeiro `ATI`. Foram enviados dois `ATI` em cada abertura, com prazo de 2 s por comando. Nenhuma das seis tentativas retornou bytes. A porta abriu nas três rodadas. A chave desligada foi solicitada, sem nova verificação física da chave e do conector OBD. O teste consultou apenas o adaptador.
+
 ## Particularidades e próximos passos
 
-1. **Windows, identificação da ECU pendente.** Com o scanner disponível, investigar primeiro a inicialização serial do ELM pelo USB, com comandos locais e sem novas tentativas de conexão à ECU. A hipótese é que o reconhecimento depende do primeiro comando após a abertura da porta. Comparar a resposta em aberturas independentes com a sequência na mesma porta e registrar os comandos, respostas e prazos. Só repetir `Connect` se houver uma alteração verificável na inicialização.
+1. **Windows, identificação da ECU pendente.** Em outra rodada, com o lado OBD desconectado, reconectar fisicamente o USB, confirmar a porta COM e repetir `ATI` a 38.400 baud. Uma resposta após a reconexão indica recuperação da comunicação local nas condições testadas. Se continuar sem resposta, registrar o tempo esgotado e manter a investigação no adaptador e no USB. Retomar a tentativa da ECU após restabelecer a comunicação local.
 2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O PC pode editar o código e a documentação. Os dois scripts ainda importam módulos POSIX na inicialização e não executam nativamente no Windows. Para suportar COM, portar descoberta, abertura, leitura com timeout e fechamento. Um transporte via pySerial é uma opção a avaliar. Preservar os modos do Mac e testar com dados simulados antes de hardware em ambos os sistemas.
