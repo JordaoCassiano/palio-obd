@@ -1,6 +1,6 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** No Windows 11, o Python com pySerial identificou o ELM nas seis tentativas de `ATI` em três aberturas da porta serial. Uma rodada anterior em PowerShell teve seis tempos esgotados, e o MultiECUScan terminou em `Suitable interface not found!`. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
+**Último resultado físico.** Três rodadas do roteiro offline no Windows chegaram a MAR e terminaram sem resposta reconhecida da ECU. Na última, às 16h21, o ELM respondeu a `ATI` em 0,02 s na COM7 a 38.400 baud. Mantida a porta aberta, o ELM aceitou a configuração dos perfis e reportou falha de BUS INIT nas duas tentativas de identificação KWP e nos três perfis OBD. Para `1A80`, a falha rápida chegou em 0,38 s e a lenta em 2,74 s. Para `0100`, as falhas chegaram em 2,73 s nos dois perfis lentos e em 0,37 s no rápido. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
 
 ## Veículo, interface e objetivo
 
@@ -53,9 +53,9 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 ## Particularidades e próximos passos
 
-O novo roteiro passou em quatro simulações (identificação KWP, recusa da ECU, PIDs OBD e ausência de resposta válida). O ponto de entrada real identificou o adaptador em Windows por `--so-usb` na COM7 a 38.400 baud, com resposta a `ATI` em 0,04 s. A etapa em MAR aguarda execução pelo operador.
+O novo roteiro passou em quatro simulações (identificação KWP, recusa da ECU, PIDs OBD e ausência de resposta válida). O ponto de entrada real identificou o adaptador em Windows por `--so-usb` na COM7 a 38.400 baud, com resposta a `ATI` em 0,04 s.
 
-1. **Windows, identificação da ECU pendente.** Executar o roteiro offline pelo lançador garagem_windows.cmd seguindo o README. Registrar a primeira resposta válida ou a etapa da falha no log privado.
+1. **Identificação da ECU pendente.** Antes de outro ensaio com o mesmo ELM, confirmar em documentação específica da IAW 49FB.T1 o protocolo de inicialização e o endereço de diagnóstico. O endereço 0x10 utilizado pelo roteiro continua experimental.
 2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O teste_garagem.py usa pySerial no Windows e o transporte POSIX no Mac. O protótipo obd_usb.py continua específico do Mac. A validação física do novo roteiro no Palio segue pendente.
