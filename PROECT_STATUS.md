@@ -1,6 +1,6 @@
 # Estado do projeto — 7 de dezembro de 2026
 
-**Último resultado físico.** No Windows 11, com o ELM ligado ao USB e à tomada OBD do Palio e com a chave desligada, o MultiECUScan recebeu `?` em todos os comandos do teste de interface. Pela serial direta, o adaptador respondeu a `ATI` e `ATZ` depois de um primeiro tempo esgotado e reportou 12,6 V em `ATRV`. A identificação da ECU no Windows segue pendente. Rotação, temperatura e integridade elétrica da K-line permanecem sem validação.
+**Último resultado físico.** No Windows 11, a tentativa pelo perfil do motor no MultiECUScan terminou em `Suitable interface not found!`. A serial direta identificou o ELM em uma rodada anterior. A identificação da ECU, a rotação, a temperatura e a integridade elétrica da K-line permanecem sem validação.
 
 ## Veículo, interface e objetivo
 
@@ -45,10 +45,12 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 **Comparação pela serial direta, USB e OBD com chave desligada.** Em `COM7`, a 38.400 baud, o primeiro `ATI` esgotou o prazo de 2 s. Mantendo a porta aberta, `ATI` retornou `ELM327 v2.1` em 74 ms, `ATZ` retornou a mesma identificação em 282 ms (prazo de 5 s) e outro `ATI` respondeu em 58 ms. `ATRV` reportou 12,6 V em 71 ms (prazo de 2 s). Cada resposta terminou em `>`. A tensão é fornecida pelo adaptador e a rodada usou apenas comandos locais do ELM.
 
+**Tentativa de conexão pelo perfil do motor.** No MultiECUScan 5.5E FREE, com o ELM327 USB conectado ao Windows 11 e ao Palio, foi tentado `Connect` em Palio Restyling ’01 1.6 16V → Engine management → IAW 49F, usando `COM7` e a configuração anterior de 38.400 baud. A tela exibiu `CONNECTION FAILED` e `Suitable interface not found!`, sem apresentar identificação da ECU ou tempo limite. O procedimento orientava chave em MAR com motor desligado. A captura confirma a mensagem do programa, mas não confirma a posição da chave.
+
 ## Particularidades e próximos passos
 
-1. **Windows, identificação da ECU pendente.** Com o ELM disponível, fazer uma única tentativa pelo perfil específico do motor no MultiECUScan, Palio Restyling ’01 → 1.6 16V → Magneti Marelli IAW 49F, com a chave em MAR e o motor desligado. Uma identificação válida em `Info` confirma comunicação com a ECU. Em caso de erro de interface ou de conexão, registrar a mensagem e encerrar a tentativa. Manter ELM327 USB, a porta COM do scanner e 38.400 baud. Desligar a chave ao terminar.
-2. **Comparação.** Se o perfil conectar, usar a identificação como referência para o Python e validar uma leitura de temperatura com motor desligado. Se falhar mesmo após o teste da interface passar, comparar com uma interface K-line de funcionamento conhecido. As evidências atuais não localizam a causa na ECU, chicote ou scanner.
+1. **Windows, identificação da ECU pendente.** Com o scanner disponível, investigar primeiro a inicialização serial do ELM pelo USB, com comandos locais e sem novas tentativas de conexão à ECU. A hipótese é que o reconhecimento depende do primeiro comando após a abertura da porta. Comparar a resposta em aberturas independentes com a sequência na mesma porta e registrar os comandos, respostas e prazos. Só repetir `Connect` se houver uma alteração verificável na inicialização.
+2. **Comparação.** Se houver acesso a uma interface K-line de funcionamento comprovado, comparar no mesmo perfil. Se houver resposta da ECU, usar a identificação como referência para o Python e validar a temperatura e a rotação com o motor desligado. As evidências atuais não localizam a causa na ECU, no chicote ou no scanner.
 3. **macOS Apple Silicon.** Python 3.11.5 foi usado no Terminal. O scanner apareceu como `/dev/cu.usbmodem*`. A numeração muda com reconexões. O Terminal conseguiu acesso e a execução via sandbox do Codex encontrou permissão negada ao abrir a porta. Prefira o Terminal para ensaio físico.
 4. **Portabilidade do Python.** O PC pode editar o código e a documentação. Os dois scripts ainda importam módulos POSIX na inicialização e não executam nativamente no Windows. Para suportar COM, portar descoberta, abertura, leitura com timeout e fechamento. Um transporte via pySerial é uma opção a avaliar. Preservar os modos do Mac e testar com dados simulados antes de hardware em ambos os sistemas.
 5. **Segurança.** Manter a comunicação limitada à identificação e leitura, seguir as orientações de chave e estacionamento do AGENTS.md e resumir cada rodada sem identificadores pessoais.
