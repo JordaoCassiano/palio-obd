@@ -15,4 +15,4 @@ O ponto de entrada principal é `teste_garagem.py`. Preserve o fluxo offline do 
 
 ## Antes de compartilhar
 
-Atualize o estado com uma síntese anonimizada dos novos resultados e o próximo teste. Use apenas evidência necessária. Logs locais incluem caminhos pessoais, nomes de dispositivos próximos e bytes de diagnóstico. Mantenha logs, fotos, identificadores do veículo, códigos de barras, números de série, licenças e credenciais fora do Git. Revise arquivos novos e o diff preparado antes de cada commit. Repositório remoto somente privado.
+Atualize o estado com uma síntese anonimizada dos novos resultados e o próximo teste. Use apenas evidência necessária. Logs locais incluem caminhos pessoais, nomes de dispositivos próximos e bytes de diagnóstico. Mantenha logs, fotos, identificadores do veículo, códigos de barras, números de série, licenças e credenciais fora do Git. Revise arquivos novos e o diff preparado antes de cada commit. O repositório é destinado à publicação pública. Compartilhe apenas código, documentação e resultados anonimizados.
