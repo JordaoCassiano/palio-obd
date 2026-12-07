@@ -298,6 +298,15 @@ def confirm(prompt):
     return input(prompt + " [s/N] ").strip().casefold() in ("s", "sim")
 
 
+def log_voltage(fd, stage):
+    reply = request(fd, "ATRV", timeout=2)
+    voltage = next((line for line in reply if re.fullmatch(r"\d+(?:[.,]\d+)?\s*V", line, re.I)), None)
+    if voltage:
+        LOG.info("%s | tensão informada pelo adaptador: %s", stage, voltage)
+    else:
+        LOG.warning("%s | sem leitura de tensão: %r", stage, reply)
+
+
 def run(args):
     LOG.info("Veículo: Fiat Palio Weekend 2002 1.6 16V Torque")
     LOG.info("Sistema: %s %s / Python %s", platform.system(), platform.machine(),
@@ -361,10 +370,25 @@ def run(args):
             if not identified:
                 LOG.warning("ELM sem identificação. Confira o USB antes de tentar MAR.")
                 return 1
+        if args.roteiro:
+            LOG.info("Mantenha a chave em STOP por 60 s. Aguarde o pedido de MAR.")
+            for elapsed in (0, 30, 60):
+                if elapsed:
+                    time.sleep(30)
+                log_voltage(fd, f"STOP +{elapsed}s")
+            print("Ao virar a chave, observe se a luz de injeção acende.")
         if not confirm("Vire a chave até MAR, sem dar partida. Painel aceso e motor desligado?"):
             LOG.info("Etapa com ignição ligada cancelada")
             return 1
         LOG.info("Etapa com ignição ligada. Mesma porta serial, sem reabrir.")
+        if args.roteiro:
+            log_voltage(fd, "MAR confirmado")
+            result = vehicle_test(fd)
+            print("Desligue a chave agora.")
+            lamp = input("A luz de injeção acendeu ao entrar em MAR? [s/n/Enter se não observou] ").strip().casefold()
+            LOG.info("Luz de injeção em MAR (relato): %s",
+                     {"s": "acendeu", "n": "não acendeu"}.get(lamp, "sem confirmação"))
+            return result
         if not identified:
             try:
                 identified = bool(IDENTITY.search(" ".join(request(fd, "ATI"))))

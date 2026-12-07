@@ -21,7 +21,7 @@ Neste notebook, abra `garagem_windows.cmd` com dois cliques. O lançador usa o P
 
 1. Feche o MultiECUScan. Estacione, acione o freio de mão e deixe motor e chave desligados. Conecte USB e OBD.
 2. Abra o lançador. Ele detecta uma única porta USB e começa a 38.400 baud. Se houver várias, execute no terminal desta pasta `garagem_windows.cmd --porta COM7`, substituindo COM7 pela porta do scanner.
-3. Responda `s` somente quando as condições descritas estiverem atendidas. Após identificar o adaptador, o programa pedirá MAR (painel aceso, sem dar partida). Mantenha o cabo conectado e aguarde o fim.
+3. Responda `s` somente quando as condições descritas estiverem atendidas. Aguarde o minuto em STOP. O roteiro mostra a tensão reportada pelo adaptador no início, no meio e no fim da espera. Quando pedir MAR, vire a chave sem dar partida, observe a luz de injeção e confirme. O roteiro registra outra leitura de tensão e inicia a identificação. Ao fim, desligue a chave e informe se viu a luz acender.
 4. O roteiro testa identificação KWP rápida e lenta, depois procura suporte OBD nos perfis ISO 9141 lento, KWP lento e KWP rápido se necessário. Uma resposta KWP positiva ou negativa encerra a busca. Uma máscara OBD válida permite ler somente os sinais anunciados. Um timeout sem prompt ou falha física encerra a rodada.
 5. Desligue a chave ao terminar ou cancelar com Ctrl+C. Guarde o último `garagem_*.log` nesta pasta. Ele contém horários, perfis, comandos, respostas e prazos. Traga o log para análise privada quando voltar a ter internet.
 
