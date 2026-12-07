@@ -4,7 +4,7 @@
 
 ## Veículo, interface e objetivo
 
-Fiat Palio Weekend 2002, motor 1.6 16V descrito pelo proprietário como Sevel. A etiqueta fotografada foi lida como `49FB.T1`, compatível com a família Magneti Marelli IAW 49F. Essa identificação é visual. A tomada junto aos fusíveis tem 16 posições e aparenta ter contato na posição 7, associada à K-line. A continuidade até a central ainda não foi medida.
+Fiat Palio Weekend 2002, motor 1.6 16V Torque. A apostila técnica de 2002 associa essa denominação ao sistema de injeção 49FB. O catálogo Mahle emprega Sevel em aplicações anteriores do Palio 1.6 16V. A etiqueta fotografada foi lida como `49FB.T1`, compatível com a família Magneti Marelli IAW 49F. Essa identificação é visual. A tomada junto aos fusíveis tem 16 posições e aparenta ter contato na posição 7, associada à K-line. A continuidade até a central ainda não foi medida.
 
 Scanner rotulado “OBDII Interface USB V1.5”. Resposta a `ATI` igual a `ELM327 v2.1`. A identificação declarada não comprova implementação integral dos comandos. O objetivo inicial é estabelecer comunicação de leitura com o motor, primeiro identificando a central e depois consultando os sinais que ela efetivamente disponibiliza.
 
@@ -47,6 +47,8 @@ As simulações de desenvolvimento verificaram identificação do adaptador, dec
 
 ## Referências para retomar
 
+- [Apostila técnica da injeção 49FB para o motor Torque 1.6 16V (2002)](https://pdfcoffee.com/apostila-palio16-16v-49fb-pdf-free.html)
+- [Catálogo de informações técnicas Mahle (aplicações Palio)](https://www.mahle-aftermarket.com/media/local-media-latin-america/catalogs/brasil/pdf-catalogos/catalogo_informacoes_tecnicas_mahle_2022.pdf#page=21)
 - [Aplicação Alfatest para o Palio Weekend 1.6 16V](https://alfatest.com.br/tabela_aplicacao/index.php?ass=810&sis=42&veic=PALIO+WEEKEND+1.6+16V)
 - [Veículos e interfaces suportados pelo MultiECUScan](https://www.multiecuscan.net/SupportedVehiclesList.aspx)
 - [Instalação e uso do MultiECUScan no Windows](https://www.multiecuscan.net/HowToUse.aspx)

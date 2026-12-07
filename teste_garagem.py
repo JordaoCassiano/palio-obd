@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Teste offline do scanner do Palio Weekend 2002 1.6 16V Sevel."""
+"""Teste offline do scanner do Palio Weekend 2002 1.6 16V Torque."""
 
 import argparse
 from contextlib import contextmanager
@@ -246,7 +246,7 @@ def confirm(prompt):
 
 
 def run(args):
-    LOG.info("Veículo: Fiat Palio Weekend 2002 1.6 16V Sevel")
+    LOG.info("Veículo: Fiat Palio Weekend 2002 1.6 16V Torque")
     LOG.info("Sistema: %s %s / Python %s", platform.system(), platform.machine(),
              platform.python_version())
     ports = sorted(glob.glob("/dev/cu.*"))

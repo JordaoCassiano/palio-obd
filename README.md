@@ -1,6 +1,6 @@
 # Diagnóstico do Palio Weekend pela USB
 
-Experimento de leitura da injeção de um Palio Weekend 2002 1.6 16V com scanner USB compatível com comandos ELM. O Mac já conversa com o scanner. Obter a primeira resposta da central é o objetivo em aberto.
+Experimento de leitura da injeção de um Palio Weekend 2002 1.6 16V Torque com scanner USB compatível com comandos ELM. O Mac já conversa com o scanner. Obter a primeira resposta da central é o objetivo em aberto.
 
 Comece por [PROECT_STATUS.md](PROECT_STATUS.md) para os resultados de bancada e pelo [AGENTS.md](AGENTS.md) para as orientações de desenvolvimento.
 
