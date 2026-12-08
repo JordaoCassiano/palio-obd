@@ -16,7 +16,7 @@ O objetivo é apresentar dados da central em um painel complementar, primeiro no
 
 1. **Comunicação.** Assim que o KKL 409.1 USB chegar, usar o perfil IAW 49F no MultiECUScan para tentar identificar a central. A comunicação com a ECU segue pendente.
 2. **Coleta.** Depois de identificar a central, implementar consultas de leitura dos sinais confirmados. Medir a cadência de atualização e registrar valor, unidade e horário da última amostra. A coleta deve sinalizar perda de comunicação ao painel.
-3. **Painel no computador.** Validar a apresentação primeiro com dados simulados e depois com os dados do carro. Mostrar claramente quando a leitura fica indisponível ou desatualizada.
+3. **Painel no computador.** O arquivo `painel.html` apresenta rotação e temperatura em três cenários simulados e sinaliza a perda de dados. Falta validar a apresentação com leituras da central.
 4. **Tela no carro.** Definir tamanho, plataforma e montagem depois de validar a coleta. Testar legibilidade, alimentação e comportamento da tela ao ligar e desligar a chave.
 
 A arquitetura planejada mantém a coleta e a decodificação independentes da interface visual, para usar a mesma fonte de dados na versão de computador e na tela embarcada.

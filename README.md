@@ -4,6 +4,10 @@ Projeto de um painel complementar para o Fiat Palio Weekend 2002 1.6 16V Torque.
 
 Comece por [PROECT_STATUS.md](PROECT_STATUS.md) para os resultados de bancada e pelo [AGENTS.md](AGENTS.md) para as orientações de desenvolvimento.
 
+## Protótipo do painel
+
+Abra [painel.html](painel.html) no navegador do Mac ou do Windows. O protótipo funciona offline. Use os cenários de marcha lenta, trajeto urbano e aquecimento, ou simule uma interrupção para observar a indicação de perda de sinal.
+
 ## Uso no Mac
 
 A partir da raiz do clone, com Python 3.11, é possível listar as opções sem abrir a porta serial. O segundo comando identifica o scanner por USB, sem precisar conectar o carro.
